@@ -6,6 +6,7 @@ import csv
 import sys
 from pathlib import Path
 
+from src.csv_safety import safe_csv_text
 from src.date import find_date
 from src.ocr import image_to_lines
 from src.total import predict_total
@@ -22,7 +23,7 @@ def main(folder: str, out: str):
             lines = image_to_lines(str(p))
             d = find_date(lines)
             t = predict_total(model, lines)
-            w.writerow([p.name, d.isoformat() if d else "", f"{t:.2f}" if t is not None else ""])
+            w.writerow([safe_csv_text(p.name), d.isoformat() if d else "", f"{t:.2f}" if t is not None else ""])
             print(p.name, d, t)
 
 
