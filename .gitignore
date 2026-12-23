@@ -5,3 +5,15 @@ models/
 .pytest_cache/
 data/
 *.csv
+
+# Local datasets, inputs and generated outputs
+/private/
+/outputs/
+*.joblib
+*.pkl
+.env
+.env.*
+!.env.example
+/sroie/
+/my_photos/
+/photos/

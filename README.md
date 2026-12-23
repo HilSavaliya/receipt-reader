@@ -1,6 +1,10 @@
 # Receipt Reader | OCR & Machine Learning
 
-> **Portfolio learning project:** developed with AI assistance. Results below describe the documented dataset experiments, not production performance.
+[![Tests](https://github.com/HilSavaliya/receipt-reader/actions/workflows/tests.yml/badge.svg)](https://github.com/HilSavaliya/receipt-reader/actions/workflows/tests.yml)
+
+> **Portfolio learning project:** developed with AI assistance. [Verified synthetic photo example](#verified-synthetic-example) · [Reproducible training](#current-reproducible-training).
+
+**Verified evaluation:** 93.4% total-selection accuracy on 625 supplied receipt text-box files (five folds split by receipt), versus 66.6% for the keyword rule. This is a clean-text result, not photo OCR accuracy; the historical photo and date benchmarks below were not rerun.
 
 Takes a photo of a printed receipt and pulls out the **date** and the **total**,
 then writes them to a CSV you can open in Excel. Everything runs on your own machine:
@@ -69,7 +73,9 @@ The current trainer fits only labelled text boxes, optionally evaluates locally 
 OCR on the same held-out receipts, and saves a final model. No OCR photos were evaluated
 in the run above; the historical 86.4% photo result remains separate.
 The dataset and model artifacts are not included in this repository. Obtain the research
-dataset separately and use it in accordance with its applicable terms.
+dataset separately and use it in accordance with its applicable terms. Keep actual receipts
+in an ignored local `private/` directory rather than committing them. Load only models you
+trained or otherwise trust; joblib artifacts can execute code when loaded.
 
 ## Run it
 
@@ -81,7 +87,7 @@ git clone --depth 1 https://github.com/zzzDavid/ICDAR-2019-SROIE.git sroie
 python -m src.cache_ocr --data sroie/data   # optional, ~10 min: OCR every photo for the photo scores
 python -m src.train --data sroie/data       # evaluates and saves the model
 
-python read_receipts.py my_photos/ receipts.csv   # your own photos -> CSV
+python read_receipts.py private/photos/ receipts.csv   # your own photos -> CSV
 python app.py                                     # upload a photo in the browser
 pip install pytest                                # optional test dependency
 python -m pytest                                  # includes synthetic model training tests
@@ -111,7 +117,7 @@ This is one local smoke test, not a photo-dataset accuracy measurement.
 
 ## Limitations
 
-- All 626 receipts are from Malaysian shops, mostly from 2017 and 2018. Indian GST bills
+- The original dataset contains 626 receipts from Malaysian shops, mostly from 2017 and 2018 (625 usable total labels in the current evaluation). Indian GST bills
   look different (CGST and SGST lines, ₹, amounts without decimals), so expect it to need
   retraining on local receipts before it works well here.
 - Amounts must have two decimals. "Total 450" won't be found.
