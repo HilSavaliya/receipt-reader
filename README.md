@@ -10,9 +10,9 @@ Finding the total sounds easy until you look at real receipts. They print subtot
 rounding, cash paid and change, often in the same font, and the biggest number is usually
 the cash handed over, not the total.
 
-## Results
+## Historical results
 
-626 labelled receipts from the ICDAR 2019 SROIE dataset, 5-fold cross-validation
+Original project documentation reported results on 626 labelled receipts from the ICDAR 2019 SROIE dataset, 5-fold cross-validation
 (split by receipt, so the model never sees a receipt it's tested on):
 
 | How the total is picked | On the dataset's own text | On OCR of the photos |
@@ -21,7 +21,7 @@ the cash handed over, not the total.
 | Amount on the last row saying "TOTAL" | 66.6% | 61.2% |
 | **Trained model** | **92.7%** | **86.4%** |
 
-Dates: 99.0% on the dataset's text, 93.6% on my OCR. The date rules were developed using
+Historical date results: 99.0% on the dataset's text, 93.6% on OCR. The date rules were developed using
 these same receipts, so treat the date numbers as optimistic.
 
 ## How the total is found
@@ -50,8 +50,26 @@ these same receipts, so treat the date numbers as optimistic.
   product codes like "WA03 - 24/240" look like dates. Requiring both separators to match
   fixed most of the false matches.
 
-Training on the OCR text instead of the clean text only moved the photo score from 86.4% to 87.1%,
-so the simpler setup was retained.
+The original notes also describe an OCR-trained variant with 87.1% photo accuracy.
+These historical OCR and date results were not rerun during the training repair.
+
+## Current reproducible training
+
+The training module was added to make the documented fresh-install workflow functional.
+A new run on the corrected public SROIE text-box dataset used 625 receipts (one blank
+total label excluded), with five folds split by receipt.
+
+| Method | Accuracy on supplied text boxes |
+|---|---:|
+| Largest amount | 47.4% |
+| Last TOTAL rule | 66.6% |
+| Gradient boosting total selector | 93.4% |
+
+The current trainer fits only labelled text boxes, optionally evaluates locally cached
+OCR on the same held-out receipts, and saves a final model. No OCR photos were evaluated
+in the run above; the historical 86.4% photo result remains separate.
+The dataset and model artifacts are not included in this repository. Obtain the research
+dataset separately and use it in accordance with its applicable terms.
 
 ## Run it
 
@@ -61,12 +79,26 @@ pip install -r requirements.txt
 # training data: the corrected SROIE copy from github.com/zzzDavid/ICDAR-2019-SROIE
 git clone --depth 1 https://github.com/zzzDavid/ICDAR-2019-SROIE.git sroie
 python -m src.cache_ocr --data sroie/data   # optional, ~10 min: OCR every photo for the photo scores
-python -m src.train --data sroie/data       # prints the table above and saves the model
+python -m src.train --data sroie/data       # evaluates and saves the model
 
 python read_receipts.py my_photos/ receipts.csv   # your own photos -> CSV
 python app.py                                     # upload a photo in the browser
-python -m pytest                                  # 5 tests
+pip install pytest                                # optional test dependency
+python -m pytest                                  # includes synthetic model training tests
 ```
+
+## Verified synthetic example
+
+A generated test receipt with a total of 27.00, cash tendered of 50.00 and no real
+merchant or personal details was processed with RapidOCR and the newly trained model.
+The actual prediction was:
+
+```text
+Date: 2018-12-25
+Total: 27.00
+```
+
+This is one local smoke test, not a photo-dataset accuracy measurement.
 
 ## Files
 
