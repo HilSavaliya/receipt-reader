@@ -1,4 +1,6 @@
-# Receipt reader
+# Receipt Reader | OCR & Machine Learning
+
+> **Portfolio learning project:** developed with AI assistance. Results below describe the documented dataset experiments, not production performance.
 
 Takes a photo of a printed receipt and pulls out the **date** and the **total**,
 then writes them to a CSV you can open in Excel. Everything runs on your own machine:
@@ -13,14 +15,14 @@ the cash handed over, not the total.
 626 labelled receipts from the ICDAR 2019 SROIE dataset, 5-fold cross-validation
 (split by receipt, so the model never sees a receipt it's tested on):
 
-| How the total is picked | On the dataset's own text | On my OCR of the photos |
+| How the total is picked | On the dataset's own text | On OCR of the photos |
 |---|---|---|
 | Biggest amount on the receipt | 47.3% | 45.8% |
 | Amount on the last row saying "TOTAL" | 66.6% | 61.2% |
 | **Trained model** | **92.7%** | **86.4%** |
 
-Dates: 99.0% on the dataset's text, 93.6% on my OCR. I wrote the date rules while looking
-at these same receipts, so treat the date numbers as optimistic.
+Dates: 99.0% on the dataset's text, 93.6% on my OCR. The date rules were developed using
+these same receipts, so treat the date numbers as optimistic.
 
 ## How the total is found
 
@@ -30,12 +32,12 @@ at these same receipts, so treat the date numbers as optimistic.
    (TOTAL, SUB TOTAL, CASH, CHANGE, GST, ROUNDING...).
 3. A gradient boosting classifier scores every candidate. The highest score is the answer.
 
-## What I learned
+## Experimental findings
 
 - **The total is the number printed most often.** It shows up next to TOTAL, again next to
   CASH or CARD, and sometimes in the tax summary. "How many times is this printed" turned out
   to be the most useful feature, followed by how big the number is compared with the others.
-  The TOTAL keyword itself mattered less than I expected.
+  The TOTAL keyword itself mattered less than the simple keyword rules suggest.
 - **The last row that says TOTAL is often not the total.** Many receipts end with a tax
   summary: "GST @6% INCLUDED IN TOTAL", "TAX TOTAL", "TOTAL SAVINGS", "TOTAL EXCLUDED TAX".
   That's why the keyword rule tops out at 66.6%.
@@ -49,7 +51,7 @@ at these same receipts, so treat the date numbers as optimistic.
   fixed most of the false matches.
 
 Training on the OCR text instead of the clean text only moved the photo score from 86.4% to 87.1%,
-so I kept the simpler setup.
+so the simpler setup was retained.
 
 ## Run it
 
